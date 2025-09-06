@@ -1,10 +1,10 @@
 {
-  "name": "db",
+  "name": "@repo/db",
   "module": "index.ts",
   "type": "module",
   "private": true,
   "scripts": {
-    "prisma:seed": "bun run prisma/seed.ts"
+    "seed": "bun run prisma/seed.ts"
   },
   "devDependencies": {
     "@types/bun": "latest",
@@ -14,7 +14,10 @@
     "typescript": "^5"
   },
   "dependencies": {
-    "@prisma/client": "6.15.0",
-    "psql": "^0.0.1"
+    "@prisma/client": "6.15.0"
+  },
+  "exports": {
+    ".": "./index.ts"
   }
+  
 }
