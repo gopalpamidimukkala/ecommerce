@@ -3,15 +3,11 @@ import { z } from "zod";
 import { ok, fail } from "../../../libs/responses";
 import { getAuthUser } from "../../../libs/auth-user";
 import { AnalyticsService } from "../../../services/analytics.service";
+import { assertAdmin } from "apps/backend/src/libs/rbac";
 
 const router = new Hono();
 
-function assertAdmin(c: any) {
-  const u = getAuthUser(c);
-  if (u.role !== "ADMIN" && u.role !== "STAFF") {
-    const err = new Error("FORBIDDEN"); (err as any).status = 403; throw err;
-  }
-}
+
 
 const RangeSchema = z.object({
   from: z.string().pipe(z.coerce.date()), 

@@ -11,7 +11,7 @@ const router = new Hono();
 // GET /api/v1/user/orders
 router.get("/orders", async (c) => {
   try {
-    const u = getAuthUser(c);
+    const u = assertCustomer(c);
     const orders = await OrderService.list(u.id);
     return ok(orders);
   } catch (e: any) {
@@ -23,7 +23,7 @@ router.get("/orders", async (c) => {
 // GET /api/v1/user/orders/:id
 router.get("/orders/:id", async (c) => {
   try {
-    const u = getAuthUser(c);
+    const u = assertCustomer(c);
     const id = c.req.param("id");
     const order = await OrderService.get(u.id, id);
     if (!order) {

@@ -3,6 +3,8 @@ import { ok, fail } from "../../../libs/responses";
 import { getAuthUser } from "../../../libs/auth-user";
 import { UserService } from "../../../services/user.service";
 import { z } from "zod";
+import { assertCustomer } from "../../../libs/rbac";
+
 
 import {
   UpdateProfileSchema,
@@ -31,7 +33,7 @@ const router = new Hono();
 // GET /api/v1/user/me
 router.get("/me", async (c) => {
   try {
-    const u = getAuthUser(c);
+    const u = assertCustomer(c);
     const user = await UserService.getProfile(u.id);
     if (!user) return fail("NOT_FOUND", "User not found", undefined, 404);
     return ok({
@@ -51,7 +53,7 @@ router.get("/me", async (c) => {
 // PUT /api/v1/user/me
 router.put("/me", async (c) => {
   try {
-    const u = getAuthUser(c);
+    const u = assertCustomer(c);
     const body = await c.req.json();
 
     const parsed = UpdateProfileSchemaLocal.safeParse(body);
@@ -74,7 +76,7 @@ router.put("/me", async (c) => {
 // GET /api/v1/user/addresses
 router.get("/addresses", async (c) => {
   try {
-    const u = getAuthUser(c);
+    const u = assertCustomer(c);
     const data = await UserService.listAddresses(u.id);
     return ok(data);
   } catch (e: any) {
@@ -86,7 +88,7 @@ router.get("/addresses", async (c) => {
 // POST /api/v1/user/addresses
 router.post("/addresses", async (c) => {
   try {
-    const u = getAuthUser(c);
+    const u = assertCustomer(c);
     const body = await c.req.json();
 
     const parsed = AddressCreateSchema.safeParse(body);
@@ -105,7 +107,7 @@ router.post("/addresses", async (c) => {
 // PUT /api/v1/user/addresses/:id
 router.put("/addresses/:id", async (c) => {
   try {
-    const u = getAuthUser(c);
+    const u = assertCustomer(c);
     const id = c.req.param("id");
     const body = await c.req.json();
 
@@ -125,7 +127,7 @@ router.put("/addresses/:id", async (c) => {
 // DELETE /api/v1/user/addresses/:id
 router.delete("/addresses/:id", async (c) => {
   try {
-    const u = getAuthUser(c);
+    const u = assertCustomer(c);
     const id = c.req.param("id");
     await UserService.deleteAddress(u.id, id);
     return ok({ deleted: true });

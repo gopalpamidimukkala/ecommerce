@@ -4,17 +4,11 @@ import { ok, fail } from "../../../libs/responses";
 import { getAuthUser } from "../../../libs/auth-user";
 import { AdminTaxonomyService } from "../../../services/admin-taxonomy.service";
 import { toSlug } from "../../../libs/slug";
+import { assertAdmin } from "apps/backend/src/libs/rbac";
 
 const router = new Hono();
 
-function assertAdmin(c: any) {
-  const u = getAuthUser(c);
-  if (u.role !== "ADMIN" && u.role !== "STAFF") {
-    const err = new Error("FORBIDDEN");
-    (err as any).status = 403;
-    throw err;
-  }
-}
+
 
 // ======= Schemas =======
 const NameSchema = z.object({ name: z.string().min(2) });

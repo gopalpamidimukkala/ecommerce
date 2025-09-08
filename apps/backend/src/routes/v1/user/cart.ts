@@ -3,6 +3,7 @@ import { z } from "zod";
 import { ok, fail } from "../../../libs/responses";
 import { getAuthUser } from "../../../libs/auth-user";
 import { CartService } from "../../../services/cart.service";
+import { assertCustomer } from "../../../libs/rbac";
 
 const router = new Hono();
 
@@ -17,7 +18,7 @@ const AddSchema = z.object({
 // GET /api/v1/user/cart
 router.get("/cart", async (c) => {
   try {
-    const u = getAuthUser(c);
+    const u = assertCustomer(c);
     const data = await CartService.list(u.id);
     return ok(data);
   } catch (e: any) {
@@ -29,7 +30,7 @@ router.get("/cart", async (c) => {
 // POST /api/v1/user/cart
 router.post("/cart", async (c) => {
   try {
-    const u = getAuthUser(c);
+    const u = assertCustomer(c);
     const body = await c.req.json();
     const parsed = AddSchema.safeParse(body);
     if (!parsed.success) {
@@ -47,7 +48,7 @@ router.post("/cart", async (c) => {
 // PUT /api/v1/user/cart/:variantId
 router.put("/cart/:variantId", async (c) => {
   try {
-    const u = getAuthUser(c);
+    const u = assertCustomer(c);
     const variantId = c.req.param("variantId");
     const body = await c.req.json();
     const qty = Number(body.qty);
@@ -67,7 +68,7 @@ router.put("/cart/:variantId", async (c) => {
 // DELETE /api/v1/user/cart/:variantId
 router.delete("/cart/:variantId", async (c) => {
   try {
-    const u = getAuthUser(c);
+    const u = assertCustomer(c);
     const variantId = c.req.param("variantId");
     if (!variantId) {
       return fail("VALIDATION_ERROR", "Missing variantId", undefined, 400);
@@ -83,7 +84,7 @@ router.delete("/cart/:variantId", async (c) => {
 // GET /api/v1/user/cart/summary
 router.get("/cart/summary", async (c) => {
     try {
-      const u = getAuthUser(c);
+      const u = assertCustomer(c);
       const items = await CartService.list(u.id);
   
       // subtotal = sum of qty * price (price snapshot from cartItem)

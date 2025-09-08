@@ -3,6 +3,7 @@ import { z } from "zod";
 import { ok, fail } from "../../../libs/responses";
 import { getAuthUser } from "../../../libs/auth-user"
 import { WishlistService } from "../../../services/wishlist.service";
+import { assertCustomer } from "../../../libs/rbac";
 
 const router = new Hono()
 
@@ -16,7 +17,7 @@ const AddSchema = z.object({
 // GET /api/v1/user/wishlist
 router.get("/wishlist", async (c) => {
     try {
-        const u = getAuthUser(c);
+        const u = assertCustomer(c);
         const data = await WishlistService.list(u.id);
         return ok(data);
       } catch (e: any) {
@@ -32,7 +33,7 @@ router.post("/wishlist", async (c) => {
         // const body = await c.req.json();
         // console.log("body =", body);
 
-        const u = getAuthUser(c);
+        const u = assertCustomer(c);
         const body = c.req.json();
         const parsed = AddSchema.safeParse(body)
 
@@ -52,7 +53,7 @@ router.post("/wishlist", async (c) => {
 // DELETE /api/v1/user/wishlist/:variantId
 router.delete("/wishlist/:variantId", async (c) => {
     try {
-      const u = getAuthUser(c);
+      const u = assertCustomer(c);
       const variantId = c.req.param("variantId");
       const parsed = z.string().uuid().safeParse(variantId);
       if (!parsed.success) {
