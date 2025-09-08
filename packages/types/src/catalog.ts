@@ -49,4 +49,27 @@ export const CreateVariant = z.object({
     isActive: z.boolean().default(true)
 })
 
+const SortEnum = z.enum([
+    "createdAt:desc",
+    "createdAt:asc",
+    "price:asc",
+    "price:desc",
+    "title:asc",
+    "title:desc",
+  ]);
+
+export const PublicProductFilters = z.object({
+    q: z.string().optional(),
+    sport: z.string().optional(),
+    category: z.string().optional(),
+    subcategory: z.string().optional(),
+    brand: z.string().optional(), // brand slug or id? we’ll support slug
+    minPrice: z.coerce.number().nonnegative().optional(),
+    maxPrice: z.coerce.number().nonnegative().optional(),
+    inStock: z.coerce.boolean().optional(),
+    page: z.coerce.number().int().positive().default(1),
+    limit: z.coerce.number().int().positive().max(60).default(12),
+    sort: SortEnum.default("createdAt:desc"),
+});  
+
 export type CreateVariant = z.infer<typeof CreateVariant>

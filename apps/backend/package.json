@@ -2,7 +2,8 @@
   "name": "backend",
   "scripts": {
     "dev": "bun run src/server.ts",
-    "start": "bun run src/server.ts"
+    "start": "bun run src/server.ts",
+    "cleanup:carts": "bun run scripts/cleanup-carts.ts"
   },
   "dependencies": {
     "@clerk/backend": "^2.12.1",

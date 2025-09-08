@@ -154,7 +154,9 @@ model Product {
   @@index([brandId])
   @@index([sportId, categoryId, subcategoryId])
   @@index([isActive])
-  @@index([slug])
+  @@index([isActive, sportId, categoryId, subcategoryId])
+  @@index([slug]) // already unique, index helps joins
+  @@index([createdAt])
 }
 
 model ProductVariant {
@@ -200,6 +202,8 @@ model ProductVariant {
   @@index([productId, isActive])
   @@index([status])
   @@index([sku])
+  @@index([productId])
+  @@index([stockQty])
 }
 
 model ProductImage {
@@ -218,6 +222,7 @@ model ProductImage {
   @@index([productId])
   @@index([variantId])
   @@index([r2Key])
+  @@index([productId, position])
 }
 
 model Review {
@@ -233,7 +238,7 @@ model Review {
   user    User    @relation(fields: [userId], references: [id])
 
   @@unique([userId, productId])
-  @@index([productId])
+  @@index([productId, createdAt])
   @@index([userId])
 }
 
@@ -243,6 +248,8 @@ model Wishlist {
   createdAt DateTime       @default(now())
   items     WishlistItem[]
   user      User           @relation(fields: [userId], references: [id])
+
+  @@index([userId])
 }
 
 model WishlistItem {
@@ -256,6 +263,7 @@ model WishlistItem {
 
   @@unique([wishlistId, variantId])
   @@index([variantId])
+  @@index([wishlistId, variantId])
 }
 
 model Cart {
@@ -266,7 +274,12 @@ model Cart {
 
   user  User?      @relation(fields: [userId], references: [id])
   items CartItem[]
+
+  @@index([userId])
+  @@index([updatedAt])
+
 }
+
 
 model CartItem {
   id        String  @id @default(uuid())
@@ -338,6 +351,9 @@ model Order {
 
   @@index([userId])
   @@index([status])
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([createdAt])
 }
 
 model OrderItem {
@@ -360,6 +376,8 @@ model OrderItem {
   variant ProductVariant @relation(fields: [variantId], references: [id])
 
   @@index([orderId])
+  @@index([productId])
+  @@index([variantId])
 }
 
 model Payment {
@@ -380,6 +398,8 @@ model Payment {
 
   @@index([orderId])
   @@index([status])
+  @@index([status, createdAt])
+  @@index([provider])
 }
 
 model Shipment {
@@ -401,6 +421,8 @@ model Shipment {
 
   @@index([orderId])
   @@index([status])
+  @@index([status, createdAt])
+  @@index([courier])
 }
 
 model Coupon {
@@ -418,6 +440,9 @@ model Coupon {
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
   OrderCoupon OrderCoupon[]
+
+  @@index([code]) // unique; index helps case-insensitive checks
+  @@index([isActive, startsAt, endsAt])
 }
 
 model OrderCoupon {
@@ -432,18 +457,6 @@ model OrderCoupon {
   @@unique([orderId, couponId])
 }
 
-model StockLedger {
-  id        String         @id @default(uuid())
-  variantId String
-  delta     Int // +10, -2, etc.
-  reason    String // "SALE", "MANUAL_ADJUST", "RETURN"
-  meta      Json?
-  createdAt DateTime       @default(now())
-  variant   ProductVariant @relation(fields: [variantId], references: [id])
-
-  @@index([variantId, createdAt])
-}
-
 model PriceHistory {
   id        String         @id @default(uuid())
   variantId String
@@ -455,6 +468,22 @@ model PriceHistory {
   variant   ProductVariant @relation(fields: [variantId], references: [id])
 
   @@index([variantId, startsAt])
+}
+
+model StockLedger {
+  id         String   @id @default(uuid())
+  variantId  String
+  delta      Int                   // +in / -out
+  reason     StockReason
+  refType    String?               // e.g. "ORDER", "SHIPMENT", "MANUAL"
+  refId      String?               // e.g. orderId, shipmentId
+  note       String?
+  createdBy  String?               // staff/admin userId
+  createdAt  DateTime @default(now())
+
+  variant ProductVariant @relation(fields: [variantId], references: [id])
+
+  @@index([variantId, createdAt])
 }
 
 enum UserRole {
@@ -502,4 +531,12 @@ enum InventoryStatus {
   LOW_STOCK
   OUT_OF_STOCK
   BACKORDER
+}
+
+enum StockReason {
+  PURCHASE        // supplier inbound
+  ADJUSTMENT      // manual fix / audit
+  ORDER           // reservation or shipment (outbound)
+  RETURN          // customer return (inbound)
+  CANCELLED       // order cancellation (inbound)
 }

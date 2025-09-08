@@ -1,6 +1,10 @@
 import { Hono } from "hono";
-import { ok } from "../../../libs/responses";
+import { staffOrdersRoutes } from "./orders";
+import { staffInventoryRoutes } from "./inventory";
+import { staffShipmentsRoutes } from "./shipments";
 
-export const staffRoutes = new Hono()
+export const staffRoutes = new Hono();
 
-staffRoutes.get("/orders", (c) => ok({ hint: "list staff-visible orders here" }))
+staffRoutes.route("/", staffOrdersRoutes);
+staffRoutes.route("/", staffInventoryRoutes);
+staffRoutes.route("/", staffShipmentsRoutes);
